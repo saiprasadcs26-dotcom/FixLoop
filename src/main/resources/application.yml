@@ -9,9 +9,9 @@ spring:
       - optional:file:./.env[.properties]
       - optional:file:./fixloop-prod/.env[.properties]
   datasource:
-    url: ${DB_URL:jdbc:mysql://localhost:3306/fixloop?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
-    username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:}
+    url: ${DB_URL:jdbc:mysql://${MYSQLHOST:${DB_HOST:localhost}}:${MYSQLPORT:${DB_PORT:3306}}/${MYSQLDATABASE:${DB_NAME:fixloop}}?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:${MYSQLUSER:root}}
+    password: ${DB_PASSWORD:${MYSQLPASSWORD:}}
     hikari:
       maximum-pool-size: ${DB_POOL_SIZE:10}
       minimum-idle: 2
@@ -44,6 +44,7 @@ spring:
       max-request-size: 6MB
 
 server:
+  port: ${PORT:8080}
   shutdown: graceful
 
 management:
