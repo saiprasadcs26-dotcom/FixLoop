@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    password: ${DB_PASSWORD:change_me}
+  jpa:
+    show-sql: false
+app:
+  jwt:
+    secret: ${JWT_SECRET:ZGV2LW9ubHktZml4bG9vcC1zZWNyZXQta2V5LWNoYW5nZS1tZS0wMTIzNDU2Nzg5}
+logging:
+  level:
+    com.fixloop: DEBUG

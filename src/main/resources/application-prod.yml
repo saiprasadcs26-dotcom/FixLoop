@@ -1,0 +1,13 @@
+spring:
+  jpa:
+    show-sql: false
+server:
+  forward-headers-strategy: framework   # trust X-Forwarded-* from your reverse proxy
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+logging:
+  level:
+    root: INFO

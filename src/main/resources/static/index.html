@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FixLoop — Warranty &amp; Repair Operations</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+
+<body>
+  <div class="auth-page">
+    <section class="auth-showcase">
+      <div>
+        <div class="logo"><span class="logo-mark"></span>FixLoop</div>
+        <span class="auth-eyebrow">Warranty &amp; Repair Operations</span>
+        <h1>Warranty tracking &amp; repair lifecycle, unified.</h1>
+        <p class="auth-lead">Manage product coverage, extract invoice records automatically, coordinate technician estimates, and oversee service quality from one platform.</p>
+      </div>
+
+      <div class="editorial-list">
+        <div class="editorial-item">
+          <span class="editorial-ico" data-ico="fileScan"></span>
+          <div>
+            <strong>Automated Invoice Capture</strong>
+            <span>Upload PDF or image receipts to extract purchase dates, pricing, and warranty coverage.</span>
+          </div>
+        </div>
+        <div class="editorial-item">
+          <span class="editorial-ico" data-ico="activity"></span>
+          <div>
+            <strong>Guided Diagnostics &amp; Estimates</strong>
+            <span>Pre-repair issue triage, cost benchmarks, and transparent repair-versus-replace recommendations.</span>
+          </div>
+        </div>
+        <div class="editorial-item">
+          <span class="editorial-ico" data-ico="shield"></span>
+          <div>
+            <strong>Dedicated Role Workspaces</strong>
+            <span>Separate, access-controlled portals for customers, technicians, and administrators.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-foot-note">
+        <span><span class="ico" data-ico="lock"></span>Encrypted JWT Sessions</span>
+        <span><span class="ico" data-ico="wrench"></span>Real-Time Status Tracking</span>
+      </div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-theme-bar">
+        <button type="button" class="btn ghost sm" id="authThemeBtn"></button>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-card-head">
+          <h2>Sign in to FixLoop</h2>
+          <p>Enter your credentials to open your assigned workspace.</p>
+        </div>
+
+        <div class="tabs-pill" role="tablist">
+          <button type="button" class="on" data-auth-tab="login">Sign In</button>
+          <button type="button" data-auth-tab="register">Sign Up</button>
+          <button type="button" data-auth-tab="forgot">Forgot Password</button>
+        </div>
+
+        <div id="authMsg" class="alert-msg hidden"></div>
+
+        <form id="loginForm">
+          <label>Email address
+            <div class="input-ico">
+              <span class="ico" data-ico="mail"></span>
+              <input name="email" type="email" required autocomplete="username" placeholder="you@company.com">
+            </div>
+          </label>
+          <label>Password
+            <div class="input-ico">
+              <span class="ico" data-ico="lock"></span>
+              <input name="password" type="password" required autocomplete="current-password" placeholder="Enter your password">
+            </div>
+          </label>
+          <div class="row">
+            <button type="button" class="link" id="goForgotBtn">Forgot password?</button>
+          </div>
+          <div class="row mt-14">
+            <button class="btn full" type="submit">Sign In</button>
+          </div>
+        </form>
+
+        <form id="registerForm" class="hidden">
+          <label>Full name
+            <div class="input-ico">
+              <span class="ico" data-ico="user"></span>
+              <input name="name" type="text" required autocomplete="name" placeholder="Your full name">
+            </div>
+          </label>
+          <label>Email address
+            <div class="input-ico">
+              <span class="ico" data-ico="mail"></span>
+              <input name="email" type="email" required autocomplete="email" placeholder="you@company.com">
+            </div>
+          </label>
+          <label>Password (6+ characters)
+            <div class="input-ico">
+              <span class="ico" data-ico="lock"></span>
+              <input id="regPw" name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="Create a strong password">
+            </div>
+          </label>
+          <div id="regMeter" class="pw-meter">
+            <div class="pw-meter-bar"><i></i></div>
+            <span class="xs mut"></span>
+          </div>
+          <label>Confirm password
+            <div class="input-ico">
+              <span class="ico" data-ico="lock"></span>
+              <input name="confirmPassword" type="password" required minlength="6" autocomplete="new-password" placeholder="Repeat your password">
+            </div>
+          </label>
+          <div class="row mt-14">
+            <button class="btn full" type="submit">Create Customer Account</button>
+          </div>
+        </form>
+
+        <form id="forgotForm" class="hidden">
+          <p class="mut sm">Enter your registered email address and we will send a password reset link and recovery code.</p>
+          <label>Email address
+            <div class="input-ico">
+              <span class="ico" data-ico="mail"></span>
+              <input name="email" type="email" required autocomplete="email" placeholder="you@company.com">
+            </div>
+          </label>
+          <div class="row mt-14">
+            <button class="btn full" type="submit">Send Reset Link</button>
+          </div>
+          <div class="row">
+            <button type="button" class="link" id="goResetBtn">Already have a reset code?</button>
+          </div>
+        </form>
+
+        <form id="resetForm" class="hidden">
+          <p class="mut sm">Paste the reset code from your email and choose a new password.</p>
+          <label>Reset code / token
+            <div class="input-ico">
+              <span class="ico" data-ico="key"></span>
+              <input name="token" type="text" required placeholder="Paste reset code">
+            </div>
+          </label>
+          <label>New password (6+ characters)
+            <div class="input-ico">
+              <span class="ico" data-ico="lock"></span>
+              <input id="resetPw" name="newPassword" type="password" required minlength="6" autocomplete="new-password" placeholder="New password">
+            </div>
+          </label>
+          <div id="resetMeter" class="pw-meter">
+            <div class="pw-meter-bar"><i></i></div>
+            <span class="xs mut"></span>
+          </div>
+          <label>Confirm new password
+            <div class="input-ico">
+              <span class="ico" data-ico="lock"></span>
+              <input name="confirmPassword" type="password" required minlength="6" autocomplete="new-password" placeholder="Confirm new password">
+            </div>
+          </label>
+          <div class="row mt-14">
+            <button class="btn full" type="submit">Update Password</button>
+          </div>
+          <div class="row">
+            <button type="button" class="link" id="backLoginBtn">Back to Sign In</button>
+          </div>
+        </form>
+
+        <div class="auth-card-foot">
+          <span class="ico" data-ico="shield"></span>
+          <span>Secured with JWT authentication &amp; BCrypt</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+
+</html>
