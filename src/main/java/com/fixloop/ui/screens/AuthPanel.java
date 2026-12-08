@@ -51,6 +51,7 @@ public class AuthPanel extends JPanel {
 
     private final JLabel cardTitle;
     private final JLabel cardSub;
+    private final JPanel msgWrap = new JPanel(new BorderLayout());
     private final RoundedPanel msgBox;
     private final JLabel msgIcon;
     private final JLabel msgLabel;
@@ -212,13 +213,17 @@ public class AuthPanel extends JPanel {
                 .bg(() -> msgIsOk ? Theme.okBg() : Theme.badBg())
                 .border(() -> msgIsOk ? Theme.okBorder() : Theme.badBorder());
         msgBox.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
-        msgBox.setAlignmentX(Component.LEFT_ALIGNMENT);
-        msgBox.setVisible(false);
         msgIcon = new JLabel();
         msgLabel = new JLabel();
         msgLabel.setFont(Theme.fontSemi(13));
         msgBox.add(msgIcon, BorderLayout.WEST);
         msgBox.add(msgLabel, BorderLayout.CENTER);
+
+        msgWrap.setOpaque(false);
+        msgWrap.setBorder(BorderFactory.createEmptyBorder(0, 0, 14, 0));
+        msgWrap.setAlignmentX(Component.LEFT_ALIGNMENT);
+        msgWrap.add(msgBox, BorderLayout.CENTER);
+        msgWrap.setVisible(false);
 
         formViews.put("login", buildLoginForm());
         formViews.put("register", buildRegisterForm());
@@ -251,7 +256,7 @@ public class AuthPanel extends JPanel {
         authCard.add(Box.createVerticalStrut(20));
         authCard.add(tabBar);
         authCard.add(Box.createVerticalStrut(16));
-        authCard.add(msgBox);
+        authCard.add(msgWrap);
         authCard.add(formSlot);
         authCard.add(Box.createVerticalStrut(20));
         authCard.add(cardFoot);
@@ -524,14 +529,14 @@ public class AuthPanel extends JPanel {
 
     private void showMsg(String text, boolean ok) {
         if (text == null || text.isBlank()) {
-            msgBox.setVisible(false);
+            msgWrap.setVisible(false);
         } else {
             msgIsOk = ok;
             msgIcon.setIcon(new VectorIcon(ok ? VectorIcon.Kind.SHIELD : VectorIcon.Kind.X, 15,
                     ok ? Theme::ok : Theme::bad));
             msgLabel.setText("<html><body style='width:310px'>" + FixloopWidgets.escapeHtml(text) + "</body></html>");
             msgLabel.setForeground(ok ? Theme.ok() : Theme.bad());
-            msgBox.setVisible(true);
+            msgWrap.setVisible(true);
         }
         authCard.revalidate();
         revalidate();
