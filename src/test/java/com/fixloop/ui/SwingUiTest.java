@@ -4,10 +4,12 @@ import com.fixloop.dto.RepairDiagnosisResponse;
 import com.fixloop.ui.api.ApiClient;
 import com.fixloop.ui.components.ChartsPanel;
 import com.fixloop.ui.components.FixloopWidgets;
+import com.fixloop.ui.components.StyledInputs;
 import com.fixloop.ui.components.TagBadge;
 import com.fixloop.ui.screens.AuthPanel;
 import org.junit.jupiter.api.Test;
 
+import javax.swing.JComboBox;
 import javax.swing.JPanel;
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -122,6 +124,11 @@ class SwingUiTest {
             Theme.toggleTheme();
         }
         diagPanel.paint(g2);
+        JComboBox<String> combo = StyledInputs.combo(new String[]{"Choose technician...", "Skanda (Laptop)"});
+        combo.setSelectedIndex(1);
+        combo.setSize(260, 36);
+        combo.doLayout();
+        combo.paint(g2);
         g2.dispose();
     }
 }

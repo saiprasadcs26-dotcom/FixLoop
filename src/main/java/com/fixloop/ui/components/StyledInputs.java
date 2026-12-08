@@ -5,7 +5,9 @@ import com.fixloop.ui.VectorIcon;
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
+import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
@@ -13,6 +15,10 @@ import javax.swing.JPasswordField;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.ListCellRenderer;
+import javax.swing.plaf.basic.BasicComboBoxUI;
+import javax.swing.plaf.basic.BasicComboPopup;
+import javax.swing.plaf.basic.ComboPopup;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import java.awt.BasicStroke;
@@ -349,27 +355,114 @@ public final class StyledInputs {
     }
 
     public static <T> JComboBox<T> combo(T[] items) {
-        JComboBox<T> cb = new JComboBox<>(items);
-        cb.setFont(Theme.font(14));
-        cb.setBackground(Theme.surface());
-        cb.setForeground(Theme.text());
-        cb.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Theme.borderStrong(), 1, true),
-                BorderFactory.createEmptyBorder(4, 8, 4, 8)
-        ));
+        JComboBox<T> cb = new JComboBox<>(items) {
+            @Override
+            public Color getBackground() {
+                return Theme.isDark() ? Theme.surface2() : Theme.surface();
+            }
+
+            @Override
+            public Color getForeground() {
+                return Theme.text();
+            }
+
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                int w = getWidth();
+                int h = getHeight();
+                Color bg = Theme.isDark() ? Theme.surface2() : Theme.surface();
+                g2.setColor(bg);
+                g2.fill(new RoundRectangle2D.Double(0, 0, w - 1, h - 1, 14, 14));
+                g2.setColor(hasFocus() ? Theme.accent() : Theme.borderStrong());
+                g2.setStroke(new BasicStroke(1f));
+                g2.draw(new RoundRectangle2D.Double(0.5, 0.5, w - 2, h - 2, 14, 14));
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        cb.setOpaque(false);
+        cb.setFont(Theme.font(13.5f));
+        cb.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        cb.setBorder(BorderFactory.createEmptyBorder(2, 10, 2, 4));
+        cb.setUI(new BasicComboBoxUI() {
+            @Override
+            protected JButton createArrowButton() {
+                JButton arrow = new JButton() {
+                    @Override
+                    protected void paintComponent(Graphics g) {
+                        Graphics2D g2 = (Graphics2D) g.create();
+                        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                        g2.setColor(Theme.muted());
+                        g2.setStroke(new BasicStroke(1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                        int cx = getWidth() / 2;
+                        int cy = getHeight() / 2;
+                        g2.drawLine(cx - 4, cy - 2, cx, cy + 2);
+                        g2.drawLine(cx, cy + 2, cx + 4, cy - 2);
+                        g2.dispose();
+                    }
+                };
+                arrow.setOpaque(false);
+                arrow.setContentAreaFilled(false);
+                arrow.setBorderPainted(false);
+                arrow.setFocusPainted(false);
+                arrow.setPreferredSize(new Dimension(24, 24));
+                return arrow;
+            }
+
+            @Override
+            protected ComboPopup createPopup() {
+                BasicComboPopup popup = new BasicComboPopup(comboBox) {
+                    @Override
+                    protected void configurePopup() {
+                        super.configurePopup();
+                        setBorder(BorderFactory.createLineBorder(Theme.borderStrong(), 1));
+                        setBackground(Theme.surface());
+                    }
+                };
+                popup.getAccessibleContext().setAccessibleParent(comboBox);
+                return popup;
+            }
+
+            @Override
+            public void paintCurrentValueBackground(Graphics g, java.awt.Rectangle bounds, boolean hasFocus) {
+                // Background is painted cleanly by the rounded JComboBox itself.
+            }
+
+            @Override
+            public void paintCurrentValue(Graphics g, java.awt.Rectangle bounds, boolean hasFocus) {
+                ListCellRenderer<Object> renderer = comboBox.getRenderer();
+                Component c = renderer.getListCellRendererComponent(
+                        listBox, comboBox.getSelectedItem(), -1, false, false);
+                c.setFont(comboBox.getFont());
+                if (c instanceof JComponent jc) {
+                    jc.setOpaque(false);
+                }
+                currentValuePane.paintComponent(g, c, comboBox, bounds.x, bounds.y, bounds.width, bounds.height, false);
+            }
+        });
         cb.setRenderer(new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object value, int index,
                                                           boolean isSelected, boolean cellHasFocus) {
                 JLabel lbl = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
                 lbl.setFont(Theme.font(13.5f));
-                lbl.setBorder(BorderFactory.createEmptyBorder(5, 8, 5, 8));
-                if (isSelected) {
-                    lbl.setBackground(Theme.accentSoft());
-                    lbl.setForeground(Theme.accentText());
+                if (index == -1) {
+                    lbl.setOpaque(false);
+                    String txt = value == null ? "" : value.toString();
+                    lbl.setForeground(txt.startsWith("Choose ") ? Theme.muted() : Theme.text());
+                    lbl.setBorder(BorderFactory.createEmptyBorder(2, 2, 2, 4));
                 } else {
-                    lbl.setBackground(Theme.surface());
-                    lbl.setForeground(Theme.text());
+                    lbl.setOpaque(true);
+                    lbl.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
+                    if (isSelected) {
+                        lbl.setBackground(Theme.accentSoft());
+                        lbl.setForeground(Theme.accentText());
+                    } else {
+                        lbl.setBackground(Theme.surface());
+                        lbl.setForeground(Theme.text());
+                    }
                 }
                 return lbl;
             }

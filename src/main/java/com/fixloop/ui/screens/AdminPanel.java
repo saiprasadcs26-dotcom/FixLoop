@@ -351,7 +351,7 @@ public class AdminPanel extends WorkspaceShell {
                     choices.add(new TechChoice(t.userId(), t.name() + " (" + sk + ")"));
                 }
                 JComboBox<TechChoice> cb = StyledInputs.combo(choices.toArray(new TechChoice[0]));
-                cb.setPreferredSize(new Dimension(260, 34));
+                cb.setPreferredSize(new Dimension(260, 36));
 
                 StyledButton assignBtn = StyledButton.primary("Assign technician").small();
                 assignBtn.addActionListener(e -> {
