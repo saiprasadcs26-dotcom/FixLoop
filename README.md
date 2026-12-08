@@ -9,14 +9,14 @@ A rule-based engine says "repair or replace", and a daily job warns about warran
 ## Architecture
 
 ```
-Browser (/ , /customer , /technician , /admin — local static HTML/CSS/JS)
-   | fetch + JWT
+Java Swing Desktop UI (Auth, Customer, Technician, Admin panels — com.fixloop.ui)
+   | HTTP/JSON + JWT
 Spring Boot
    JwtAuthFilter -> Controller -> Service -> Repository -> MySQL (Flyway migrations)
    Scheduler (warranty alerts)   File storage (invoices)   SMTP (password reset)   Gemini AI
 ```
 
-Packages: `controller` (HTTP), `service` (business rules), `repository` (database), `entity` (tables),
+Packages: `ui` (Java Swing desktop frontend), `controller` (HTTP), `service` (business rules), `repository` (database), `entity` (tables),
 `dto` (request/response shapes), `security` (JWT, rate limiting), `exception` (one error format), `config`.
 
 ## Run it locally (dev profile)
@@ -25,8 +25,8 @@ Packages: `controller` (HTTP), `service` (business rules), `repository` (databas
    (If you used the earlier starter, drop the old database first so Flyway can create the schema.)
 2. Set your password: create a file named `.env` next to `pom.xml` containing `DB_PASSWORD=your_mysql_password`
    (and `DB_USERNAME=...` if it is not `root`, plus optional `GEMINI_API_KEY=...` to enable AI invoice scanning and repair triage).
-3. `mvn spring-boot:run`, then open http://localhost:8080
-4. Sign in with your `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env` (or sign up as a new customer; admin creates technician accounts inside `/admin`).
+3. Double-click `FixLoop.lnk` (or run `.\run.cmd`) in the repository root — this opens the FixLoop desktop splash screen, starts the packaged backend on port 8080, and opens the Swing desktop application without a console window. (Use `.\run.cmd -Dev` to run via `mvn spring-boot:run`.)
+4. Sign in with your `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env` (or sign up as a new customer; admin creates technician accounts inside the Admin panel).
 5. API docs: http://localhost:8080/swagger-ui.html
 
 Run the tests with `mvn test`.

@@ -3,6 +3,7 @@ package com.fixloop.controller;
 import com.fixloop.dto.AnalyticsResponse;
 import com.fixloop.dto.CustomerSummaryResponse;
 import com.fixloop.dto.TechnicianCreateRequest;
+import com.fixloop.dto.TechnicianPasswordRequest;
 import com.fixloop.dto.TechnicianResponse;
 import com.fixloop.entity.Role;
 import com.fixloop.entity.User;
@@ -51,6 +52,19 @@ public class AdminController {
     @PutMapping("/technicians/{userId}/block")
     public TechnicianResponse toggleBlock(@PathVariable Long userId) {
         return technicians.toggleBlock(userId);
+    }
+
+    @PutMapping("/technicians/{userId}/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void resetTechnicianPassword(@PathVariable Long userId,
+                                        @Valid @RequestBody TechnicianPasswordRequest r) {
+        technicians.resetPassword(userId, r.newPassword());
+    }
+
+    @DeleteMapping("/technicians/{userId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteTechnician(@PathVariable Long userId) {
+        technicians.delete(userId);
     }
 
     @GetMapping("/customers")

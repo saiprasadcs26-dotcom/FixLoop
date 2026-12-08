@@ -9,7 +9,7 @@ public enum RepairStatus {
             case REQUESTED -> next == ASSIGNED || next == CANCELLED;
             case ASSIGNED -> next == ESTIMATE_SENT || next == REQUESTED || next == CANCELLED;
             case ESTIMATE_SENT -> next == APPROVED || next == CANCELLED;
-            case APPROVED -> next == IN_PROGRESS;
+            case APPROVED -> next == IN_PROGRESS || next == CANCELLED;
             case IN_PROGRESS -> next == COMPLETED;
             case COMPLETED, CANCELLED -> false;
         };

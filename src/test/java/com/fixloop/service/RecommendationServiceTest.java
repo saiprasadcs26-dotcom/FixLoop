@@ -44,4 +44,11 @@ class RecommendationServiceTest {
         RecommendationResponse r = RecommendationService.evaluate(PRICE, 200, 48, 0, null);
         assertEquals(0, r.currentValue().compareTo(BigDecimal.valueOf(5000)));
     }
+
+    @Test
+    void negativeAgeAndZeroLifespanAreClampedSafely() {
+        RecommendationResponse r = RecommendationService.evaluate(PRICE, -5, 0, 0, null);
+        assertEquals(0, r.currentValue().compareTo(PRICE));
+        assertTrue(r.repair());
+    }
 }

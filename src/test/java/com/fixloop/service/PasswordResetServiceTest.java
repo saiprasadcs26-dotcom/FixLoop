@@ -65,13 +65,15 @@ class PasswordResetServiceTest {
         service.requestReset("user@example.com");
 
         verify(tokens).deleteByUserId(6L);
+        verify(tokens).flush();
         ArgumentCaptor<PasswordResetToken> tokenCaptor = ArgumentCaptor.forClass(PasswordResetToken.class);
         verify(tokens).save(tokenCaptor.capture());
         assertEquals(64, tokenCaptor.getValue().getTokenHash().length());
 
         ArgumentCaptor<SimpleMailMessage> mailCaptor = ArgumentCaptor.forClass(SimpleMailMessage.class);
         verify(mailSender).send(mailCaptor.capture());
-        assertTrue(mailCaptor.getValue().getText().contains("http://localhost:8080/?resetToken="));
+        assertTrue(mailCaptor.getValue().getText().contains("FixLoop app"));
+        assertTrue(mailCaptor.getValue().getText().contains("30 minutes"));
     }
 
     @Test

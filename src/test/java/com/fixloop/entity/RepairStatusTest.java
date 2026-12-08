@@ -38,6 +38,12 @@ class RepairStatusTest {
     }
 
     @Test
+    void approvedRepairCanBeCancelledBeforeWorkStarts() {
+        assertTrue(APPROVED.canMoveTo(CANCELLED));
+        assertFalse(IN_PROGRESS.canMoveTo(CANCELLED));
+    }
+
+    @Test
     void openStatuses() {
         assertTrue(IN_PROGRESS.isOpen());
         assertFalse(COMPLETED.isOpen());

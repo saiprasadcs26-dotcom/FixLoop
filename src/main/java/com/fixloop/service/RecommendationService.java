@@ -24,16 +24,23 @@ public class RecommendationService {
     private final RepairRequestRepository repairs;
 
     public RecommendationResponse forProduct(Product p, BigDecimal repairCost) {
-        long ageMonths = ChronoUnit.MONTHS.between(p.getPurchaseDate(), LocalDate.now());
+        long ageMonths = p.getPurchaseDate() == null ? 0
+                : Math.max(0, ChronoUnit.MONTHS.between(p.getPurchaseDate(), LocalDate.now()));
+        int lifespan = p.getExpectedLifespanMonths() != null && p.getExpectedLifespanMonths() > 0
+                ? p.getExpectedLifespanMonths() : 48;
+        BigDecimal price = p.getPrice() != null ? p.getPrice() : BigDecimal.ZERO;
         int completed = (int) repairs.countByProductIdAndStatus(p.getId(), RepairStatus.COMPLETED);
-        return evaluate(p.getPrice(), ageMonths, p.getExpectedLifespanMonths(), completed, repairCost);
+        return evaluate(price, ageMonths, lifespan, completed, repairCost);
     }
 
     /** Pure function (no database), so it is easy to unit test. */
     public static RecommendationResponse evaluate(BigDecimal price, long ageMonths, int lifespanMonths,
                                                   int completedRepairs, BigDecimal repairCost) {
-        double used = (double) ageMonths / lifespanMonths;
-        BigDecimal value = price.multiply(BigDecimal.valueOf(Math.max(0.1, 1 - used)))
+        BigDecimal safePrice = price != null && price.signum() >= 0 ? price : BigDecimal.ZERO;
+        long safeAge = Math.max(0, ageMonths);
+        int safeLifespan = Math.max(1, lifespanMonths);
+        double used = (double) safeAge / safeLifespan;
+        BigDecimal value = safePrice.multiply(BigDecimal.valueOf(Math.max(0.1, 1 - used)))
                 .setScale(0, RoundingMode.HALF_UP);
 
         List<String> why = new ArrayList<>();

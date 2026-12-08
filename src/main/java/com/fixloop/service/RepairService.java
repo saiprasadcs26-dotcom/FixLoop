@@ -39,6 +39,9 @@ public class RepairService {
             case TECHNICIAN -> repairs.findByTechnicianIdOrderByIdAsc(userId);
             case ADMIN -> repairs.findAllByOrderByIdAsc();
         };
+        if (rs.isEmpty()) {
+            return List.of();
+        }
         Map<Long, Feedback> ratings = feedback.findByRepairIdIn(rs.stream().map(RepairRequest::getId).toList())
                 .stream().collect(Collectors.toMap(f -> f.getRepair().getId(), f -> f));
         return rs.stream().map(r -> toResponse(r, ratings.get(r.getId()))).toList();

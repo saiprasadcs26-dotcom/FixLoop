@@ -82,7 +82,7 @@ public class AuthController {
     @PostMapping("/forgot-password")
     public Map<String, String> forgotPassword(@Valid @RequestBody ForgotPasswordRequest r) {
         resets.requestReset(r.email());
-        return Map.of("message", "If an active account exists for that email, a password reset link has been sent.");
+        return Map.of("message", "If an active account exists for that email, a password reset code has been sent.");
     }
 
     @PostMapping("/reset-password")

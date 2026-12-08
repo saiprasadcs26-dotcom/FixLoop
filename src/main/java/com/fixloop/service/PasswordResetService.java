@@ -62,6 +62,7 @@ public class PasswordResetService {
         }
 
         tokens.deleteByUserId(user.getId());
+        tokens.flush();
 
         byte[] bytes = new byte[24];
         RANDOM.nextBytes(bytes);
@@ -73,16 +74,14 @@ public class PasswordResetService {
         entity.setExpiresAt(LocalDateTime.now().plusMinutes(30));
         tokens.save(entity);
 
-        String resetLink = baseUrl.replaceAll("/+$", "") + "/?resetToken=" + rawToken;
         SimpleMailMessage msg = new SimpleMailMessage();
         msg.setFrom(mailFrom);
         msg.setTo(user.getEmail());
         msg.setSubject("FixLoop Password Reset");
         msg.setText("Hi " + user.getName() + ",\n\n"
                 + "We received a request to reset your FixLoop password.\n"
-                + "Open this link within 30 minutes to choose a new password:\n"
-                + resetLink + "\n\n"
-                + "Or paste this reset code into the Reset Password form:\n"
+                + "Paste this reset code into the FixLoop app within 30 minutes "
+                + "(Forgot Password -> Already have a reset code?):\n\n"
                 + rawToken + "\n\n"
                 + "If you did not request this, you can safely ignore this email.");
         try {

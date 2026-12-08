@@ -1,7 +1,7 @@
 package com.fixloop.dto;
 
-import jakarta.validation.constraints.Email;
+import com.fixloop.validation.ValidEmail;
 import jakarta.validation.constraints.NotBlank;
 
-public record ForgotPasswordRequest(@NotBlank @Email String email) {
+public record ForgotPasswordRequest(@NotBlank @ValidEmail String email) {
 }

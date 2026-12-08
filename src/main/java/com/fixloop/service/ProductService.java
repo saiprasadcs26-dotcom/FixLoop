@@ -67,9 +67,11 @@ public class ProductService {
     @Transactional
     public ProductResponse uploadInvoice(Long userId, Long id, MultipartFile file) {
         Product p = owned(userId, id);
+        String oldName = p.getInvoicePath();
         String newName = storage.store(file);
-        storage.delete(p.getInvoicePath());
         p.setInvoicePath(newName);
+        products.saveAndFlush(p);
+        storage.delete(oldName);
         return toResponse(p);
     }
 

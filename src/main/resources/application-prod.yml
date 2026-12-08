@@ -11,3 +11,6 @@ springdoc:
 logging:
   level:
     root: INFO
+app:
+  swing:
+    enabled: false

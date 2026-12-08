@@ -7,6 +7,7 @@ import com.google.genai.gaos.models.interactions.CreateModelInteraction;
 import com.google.genai.gaos.models.interactions.CreateModelInteractionResponseFormat;
 import com.google.genai.gaos.models.interactions.DocumentContent;
 import com.google.genai.gaos.models.interactions.DocumentContentMimeType;
+import com.google.genai.gaos.models.interactions.GenerationConfig;
 import com.google.genai.gaos.models.interactions.ImageContent;
 import com.google.genai.gaos.models.interactions.ImageContentMimeType;
 import com.google.genai.gaos.models.interactions.Interaction;
@@ -16,6 +17,7 @@ import com.google.genai.gaos.models.interactions.ResponseFormat;
 import com.google.genai.gaos.models.interactions.TextContent;
 import com.google.genai.gaos.models.interactions.TextResponseFormat;
 import com.google.genai.gaos.models.interactions.TextResponseFormatMimeType;
+import com.google.genai.gaos.models.interactions.ThinkingLevel;
 import com.google.genai.gaos.models.operations.CreateInteractionRequestBody;
 import com.google.genai.gaos.models.operations.CreateInteractionResponse;
 import com.google.genai.types.HttpOptions;
@@ -53,11 +55,12 @@ public class GoogleGenAiGateway implements GeminiGateway {
         models.addAll(FALLBACK_MODELS);
         this.candidateModels = List.copyOf(models);
         // Interactions multimodal content arrays require v1beta on the Developer API (java-genai 2.x defaults to v1).
+        // Set an explicit 35s request timeout so stalled upstream calls fail over cleanly instead of hanging indefinitely.
         this.client = (apiKey == null || apiKey.isBlank())
                 ? null
                 : Client.builder()
                         .apiKey(apiKey.trim())
-                        .httpOptions(HttpOptions.builder().apiVersion("v1beta").build())
+                        .httpOptions(HttpOptions.builder().apiVersion("v1beta").timeout(35_000).build())
                         .build();
     }
 
@@ -121,6 +124,12 @@ public class GoogleGenAiGateway implements GeminiGateway {
             } catch (ResponseStatusException e) {
                 throw e;
             } catch (RuntimeException e) {
+                lastError = e;
+                if (hasNext) {
+                    log.warn("AI interaction failed on model {}: {}, falling back to next candidate model",
+                            candidateModel, e.getMessage());
+                    continue;
+                }
                 log.warn("AI interaction failed on model {}: {}", candidateModel, e.getMessage(), e);
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
                         "AI request failed. Please try again.");
@@ -137,6 +146,7 @@ public class GoogleGenAiGateway implements GeminiGateway {
                 .model(Model.of(targetModel))
                 .systemInstruction(systemInstruction)
                 .input(input)
+                .generationConfig(GenerationConfig.builder().thinkingLevel(ThinkingLevel.LOW).build())
                 .responseFormat(format)
                 .store(false)
                 .build();

@@ -42,9 +42,7 @@ public class SecurityConfig {
                 .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)))
             .exceptionHandling(e -> e.authenticationEntryPoint((req, res, ex) -> res.sendError(401)))
             .authorizeHttpRequests(a -> a
-                .requestMatchers("/", "/index.html", "/customer", "/customer.html",
-                        "/technician", "/technician.html", "/admin", "/admin.html",
-                        "/css/**", "/js/**", "/favicon.ico", "/favicon.svg", "/error").permitAll()
+                .requestMatchers("/error").permitAll()
                 .requestMatchers("/api/auth/**", "/actuator/health/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")

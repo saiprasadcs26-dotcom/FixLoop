@@ -122,4 +122,15 @@ class RepairServiceTest {
                 () -> service.estimate(10L, 99L, BigDecimal.TEN));
         assertEquals(HttpStatus.FORBIDDEN, statusOf(e));
     }
+
+    @Test
+    void adminCanCancelApprovedRepairBeforeWorkStarts() {
+        User tech = user(7, Role.TECHNICIAN, "Ravi");
+        when(repairs.findById(10L)).thenReturn(Optional.of(repair(RepairStatus.APPROVED, user(5, Role.CUSTOMER, "Owner"), tech)));
+
+        RepairResponse res = service.cancel(10L, 1L, Role.ADMIN);
+
+        assertEquals("CANCELLED", res.status());
+        verify(notifications).send(eq(7L), any());
+    }
 }

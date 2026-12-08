@@ -2,7 +2,8 @@ param(
     [int]$Port = 8080,
     [switch]$Restart,
     [switch]$Test,
-    [switch]$Package
+    [switch]$Package,
+    [switch]$Dev
 )
 
 $ErrorActionPreference = 'Stop'
@@ -24,6 +25,14 @@ function Find-Maven {
     throw "Maven (mvn) was not found. Install Maven or add its bin folder to PATH."
 }
 
+function Find-Javaw {
+    $cmd = Get-Command javaw -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    $javaCmd = Get-Command java -ErrorAction SilentlyContinue
+    if ($javaCmd) { return $javaCmd.Source }
+    throw "Java 17+ was not found on PATH."
+}
+
 function Get-EnvValue([string]$key, [string]$default) {
     if (-not (Test-Path ".env")) { return $default }
     $line = Get-Content ".env" | Where-Object { $_ -match "^$key=(.*)$" } | Select-Object -First 1
@@ -34,14 +43,14 @@ function Get-EnvValue([string]$key, [string]$default) {
     return $default
 }
 
-$mvn = Find-Maven
-
 if ($Test) {
+    $mvn = Find-Maven
     & $mvn test
     exit $LASTEXITCODE
 }
 
 if ($Package) {
+    $mvn = Find-Maven
     & $mvn package -DskipTests
     exit $LASTEXITCODE
 }
@@ -75,12 +84,26 @@ if ($existing) {
         Stop-Process -Id $existing.OwningProcess -Force
         Start-Sleep -Seconds 2
     } else {
-        Write-Host "FixLoop (or another service) is already listening on port $Port (PID $($existing.OwningProcess))."
-        Write-Host "Open http://localhost:$Port or run '.\run.ps1 -Restart' to replace it."
-        exit 0
+        Write-Host "FixLoop is already running on port $Port (PID $($existing.OwningProcess)). Attaching Swing UI..."
     }
 }
 
-Write-Host "Starting FixLoop on http://localhost:$Port ..."
-& $mvn spring-boot:run "-Dspring-boot.run.arguments=--server.port=$Port"
-exit $LASTEXITCODE
+if ($Dev) {
+    $mvn = Find-Maven
+    Write-Host "Starting FixLoop in dev mode (port $Port)..."
+    & $mvn spring-boot:run "-Dspring-boot.run.arguments=--server.port=$Port"
+    exit $LASTEXITCODE
+}
+
+$jarPath = Join-Path $projectDir "target\fixloop-1.0.0.jar"
+if (-not (Test-Path $jarPath)) {
+    $mvn = Find-Maven
+    Write-Host "Building FixLoop application package..."
+    & $mvn -q package -DskipTests
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+$javaw = Find-Javaw
+Write-Host "Launching FixLoop desktop application (port $Port)..."
+Start-Process -FilePath $javaw -ArgumentList @("-jar", $jarPath, "--server.port=$Port") -WorkingDirectory $projectDir
+exit 0
